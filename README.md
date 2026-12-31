@@ -1,6 +1,6 @@
 # Wordle Web Game
  
-A client-server implementation of Wordle. A Flask backend manages game state and scores guesses; a dependency-free HTML, CSS and JavaScript frontend renders the board and keyboard.
+A client-server implementation of Wordle. A **Flask** backend manages game state and scores guesses; a dependency-free **HTML, CSS and JavaScript** frontend renders the board and keyboard.
  
 ## Screenshots
  
@@ -45,7 +45,7 @@ Each `result` entry is `correct`, `present` or `absent`. Invalid words and unkno
 2. Count the unmatched letters of the answer using `collections.Counter`.
 3. Scan the guess left to right, marking a letter `present` while its count is above zero.
  
-This handles repeated letters correctly in O(n) time.
+This handles repeated letters correctly in **O(n)** time.
  
 
 
