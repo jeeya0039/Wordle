@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wordle</title>
+<style>
+body{font-family:sans-serif;background:#121213;color:#fff;text-align:center}
+#board{display:grid;grid-template-columns:repeat(5,56px);gap:6px;justify-content:center}
+.tile{height:56px;border:2px solid #3a3a3c;font:bold 30px/56px sans-serif;text-transform:uppercase}
+.correct{background:#538d4e!important}.present{background:#b59f3b!important}.absent{background:#3a3a3c!important}
+button{margin:2px;padding:12px 9px;border:0;border-radius:4px;background:#818384;color:#fff;text-transform:uppercase;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>Wordle</h1>
+<div id="board"></div>
+<p id="msg"></p>
+<div id="keys"></div>
+<p><button id="new">New game</button></p>
+<script>
+const board = document.getElementById("board");
+const keys = document.getElementById("keys");
+const msg = document.getElementById("msg");
+const rank = { absent: 1, present: 2, correct: 3 };
+let id, row, guess, busy;
+
+async function post(url, body) {
+  const res = await fetch(url, { method: "POST",
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+  return res.json();
+}
+
+async function newGame() {
+  busy = true;
+  board.innerHTML = '<div class="tile"></div>'.repeat(30);
+  keys.innerHTML = "";
+  for (const line of ["qwertyuiop", "asdfghjkl", "zxcvbnm"]) {
+    const div = document.createElement("div");
+    const list = [...line];
+    if (line === "zxcvbnm") { list.unshift("Enter"); list.push("Backspace"); }
+    for (const k of list) {
+      const b = document.createElement("button");
+      b.textContent = k === "Backspace" ? "⌫" : k;
+      b.dataset.key = k;
+      b.onclick = () => { b.blur(); press(k); };
+      div.appendChild(b);
+    }
+    keys.appendChild(div);
+  }
+  row = 0; guess = ""; msg.textContent = "";
+  id = (await post("/new")).id;
+  busy = false;
+}
+
+function draw() {
+  for (let i = 0; i < 5; i++) board.children[row * 5 + i].textContent = guess[i] || "";
+}
+
+async function press(k) {
+  if (busy) return;
+  if (k === "Backspace") guess = guess.slice(0, -1);
+  else if (k === "Enter") return submit();
+  else if (/^[a-z]$/i.test(k) && guess.length < 5) guess += k.toLowerCase();
+  draw();
+}
+
+async function submit() {
+  if (guess.length < 5) { msg.textContent = "Not enough letters"; return; }
+  busy = true;
+  const data = await post("/guess", { id, guess });
+  if (data.error) { msg.textContent = data.error; busy = false; return; }
+  data.result.forEach((state, i) => {
+    board.children[row * 5 + i].classList.add(state);
+    const key = keys.querySelector(`[data-key="${guess[i]}"]`);
+    if (rank[state] > (rank[key.className] || 0)) key.className = state;
+  });
+  msg.textContent = data.won ? "You got it!" : data.over ? "The word was " + data.answer.toUpperCase() : "";
+  row++; guess = "";
+  busy = data.over;
+}
+
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "Enter") e.preventDefault();
+  press(e.key);
+});
+document.getElementById("new").onclick = e => { e.target.blur(); newGame(); };
+newGame();
+</script>
+</body>
+</html>
