@@ -47,17 +47,6 @@ Each `result` entry is `correct`, `present` or `absent`. Invalid words and unkno
  
 This handles repeated letters correctly in O(n) time.
  
-## Setup
- 
-```bash
-git clone https://github.com/jeeya0039/wordle-web.git
-cd wordle-web
-pip install -r requirements.txt
-python app.py
-```
- 
-Open http://127.0.0.1:5000. The first run needs internet access to download the NLTK corpus.
- 
 
 
  
