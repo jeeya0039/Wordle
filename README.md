@@ -4,9 +4,20 @@ A client-server implementation of Wordle. A Flask backend manages game state and
  
 ## Screenshots
  
-| Gameplay | Win state |
-|---|---|
-| ![Gameplay](screenshots/gameplay.png) | ![Win state](screenshots/win.png) |
+
+
+<div align="center">
+<table>
+  <tr>
+    <th>Gameplay</th>
+    <th>Win state</th>
+  </tr>
+  <tr>
+    <td><img src="https://github.com/user-attachments/assets/037b3dbf-67e8-46d8-bb14-f8d8da7b50be" alt="Gameplay" width="300"></td>
+    <td><img src="https://github.com/user-attachments/assets/ee99b8ec-9cf3-464a-95ea-357c6a11c047" alt="Win state" width="300"></td>
+  </tr>
+</table>
+</div>
  
 ## Architecture
  
